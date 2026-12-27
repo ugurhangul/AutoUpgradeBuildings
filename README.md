@@ -18,7 +18,7 @@ All normal upgrade requirements still apply: technology, population, desirabilit
 
 ## Requirements
 
-The **Mono** build of Farthest Frontier (the second option when you start the game from Steam). It includes MelonLoader. The standard build cannot load mods. Tested to load on v1.1.2a.
+The **Mono** build of Farthest Frontier (the second option when you start the game from Steam). It includes MelonLoader. The standard build cannot load mods. Tested on v1.1.2a.
 
 ## Install
 
