@@ -9,6 +9,14 @@ namespace AutoUpgradeBuildings
         private static readonly FieldInfo Prefab = typeof(SplineRoadContainer).GetField("splineRoadPrefab", Hidden);
         private static readonly FieldInfo Tiers = typeof(SplineRoadContainer).GetField("upgradeInfo", Hidden);
 
+        private static readonly FieldInfo Container = typeof(PlaceableSplineRoad).GetField("roadContainerPrefab", Hidden);
+
+        public static SplineRoadContainer ContainerOf(BuildingData data)
+        {
+            var placeable = data.placeablePrefab == null ? null : data.placeablePrefab.GetComponent<PlaceableSplineRoad>();
+            return placeable == null ? null : (SplineRoadContainer)Container.GetValue(placeable);
+        }
+
         public static bool IsUpgradeable(SplineRoadContainer road)
         {
             if (road == null || road.isBeingPlaced || road.splineRoad == null)
@@ -16,8 +24,9 @@ namespace AutoUpgradeBuildings
                 return false;
             }
 
+            // The game makes a road selectable only once it is built. A cancelled preview lives on for a frame.
             var building = BuildingOf(road);
-            return HasUpgrade(building) && (building.isUpgrading || (!road.isUnderConstruction && NextTierId(road) != null));
+            return building != null && building.GetComponent<SelectableComponent>().enabled && HasUpgrade(building) && (building.isUpgrading || (!road.isUnderConstruction && NextTierId(road) != null));
         }
 
         public static SplineRoadBuilding BuildingOf(SplineRoadContainer road)

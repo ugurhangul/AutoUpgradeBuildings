@@ -63,10 +63,7 @@ namespace AutoUpgradeBuildings
         {
             var inTown = resources.splineRoadsRO.Where(RoadUpgrades.IsUpgradeable).ToList();
             var buildable = GlobalAssets.buildingSetupData.buildingData
-                .SelectMany(d => d.prefabEntries ?? new List<BuildingPrefabEntry>())
-                .Select(e => e.PREFAB())
-                .Where(p => p != null)
-                .Select(p => p.GetComponent<SplineRoadContainer>())
+                .Select(RoadUpgrades.ContainerOf)
                 .Where(r => r != null && RoadUpgrades.HasUpgrade(RoadUpgrades.BuildingOf(r)));
 
             foreach (var road in inTown.Where(r => !r.IsUpgrading()).Concat(buildable))
