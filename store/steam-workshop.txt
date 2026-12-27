@@ -1,0 +1,16 @@
+[h1]Auto Upgrade Buildings[/h1]
+The game upgrades homes automatically. This mod does the same for every other building type, and you choose which ones.
+
+[list]
+[*]Click [b]Upgrades[/b] under the auto-upgrade lock in the top bar to open the settings window.
+[*]Turn each building type and tier on or off. Everything is off until you turn it on.
+[*]Limit how many buildings upgrade at the same time (default 2), because a building stops working while it is upgraded.
+[*]An upgrade starts only when your stock covers it and the upgrades already running.
+[*]The game's own auto-upgrade lock also pauses this mod.
+[/list]
+
+All normal requirements still apply: technology, population, desirability and materials.
+
+[b]Needs the Mono build of the game[/b] (the second option when you start it from Steam).
+
+Source code: https://github.com/ugurhangul/AutoUpgradeBuildings

@@ -1,0 +1,18 @@
+[size=5][b]Auto Upgrade Buildings[/b][/size]
+The game upgrades homes automatically. This mod does the same for every other building type, and you choose which ones.
+
+[list]
+[*]Click [b]Upgrades[/b] under the auto-upgrade lock in the top bar to open the settings window.
+[*]Turn each building type and tier on or off. Everything is off until you turn it on.
+[*]Limit how many buildings upgrade at the same time (default 2), because a building stops working while it is upgraded.
+[*]An upgrade starts only when your stock covers it and the upgrades already running.
+[*]The game's own auto-upgrade lock also pauses this mod.
+[/list]
+
+All normal requirements still apply: technology, population, desirability and materials.
+
+[size=4][b]Install[/b][/size]
+Extract the zip into [i]Farthest Frontier\Farthest Frontier (Mono)[/i]. The DLL goes to the Mods folder.
+Start the [b]Mono[/b] build of the game. It includes MelonLoader. The standard build cannot load mods.
+
+Source code: https://github.com/ugurhangul/AutoUpgradeBuildings
