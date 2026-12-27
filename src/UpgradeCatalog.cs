@@ -36,7 +36,7 @@ namespace AutoUpgradeBuildings
 
                 var current = prefab.GetComponent<Building>();
                 var upgraded = requirement.upgradedPrefab.GetComponent<Building>();
-                // Roads and bridges are built by their own containers and do not use the normal upgrade path.
+                // A bridge has no upgrade in the game: BridgeBuilding.UpgradeInternal only sets a flag that is never cleared.
                 if (current == null || upgraded == null || current is SplineRoadBuilding || current is BridgeBuilding)
                 {
                     continue;
@@ -55,7 +55,41 @@ namespace AutoUpgradeBuildings
                 });
             }
 
+            AddRoads(resources, options);
             return options.OrderBy(o => o.Category).ThenBy(o => o.Name).ThenBy(o => o.Tier).ToList();
+        }
+
+        private static void AddRoads(ResourceManager resources, List<UpgradeOption> options)
+        {
+            var inTown = resources.splineRoadsRO.Where(RoadUpgrades.IsUpgradeable).ToList();
+            var buildable = GlobalAssets.buildingSetupData.buildingData
+                .SelectMany(d => d.prefabEntries ?? new List<BuildingPrefabEntry>())
+                .Select(e => e.PREFAB())
+                .Where(p => p != null)
+                .Select(p => p.GetComponent<SplineRoadContainer>())
+                .Where(r => r != null && RoadUpgrades.HasUpgrade(RoadUpgrades.BuildingOf(r)));
+
+            foreach (var road in inTown.Where(r => !r.IsUpgrading()).Concat(buildable))
+            {
+                var building = RoadUpgrades.BuildingOf(road);
+                var id = building.buildingDataRecordName;
+                var nextId = RoadUpgrades.NextTierId(road);
+                if (nextId == null || options.Any(o => o.Id == id))
+                {
+                    continue;
+                }
+
+                options.Add(new UpgradeOption
+                {
+                    Id = id,
+                    Name = NameOf(id),
+                    UpgradedName = NameOf(nextId),
+                    Tier = building.tier,
+                    UpgradedTier = building.tier + 1,
+                    Category = CategoryOf(GlobalAssets.buildingSetupData.GetBuildingData(id)),
+                    CountInTown = inTown.Count(r => RoadUpgrades.BuildingOf(r).buildingDataRecordName == id)
+                });
+            }
         }
 
         private static string NameOf(string id) => Translate("BuildersData_DisplayName_" + id) ?? id;

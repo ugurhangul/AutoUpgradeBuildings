@@ -10,7 +10,7 @@ The game upgrades homes automatically. This mod does the same for your other bui
 [*]Nothing starts while your town is under attack.
 [/list]
 
-All normal requirements still apply: technology, population, desirability and materials. Roads and bridges are not included.
+All normal requirements still apply: technology, population, desirability and materials. Roads are included, with their own limit (default 5 sections at the same time). Bridges are not: the game has no bridge upgrade.
 
 [size=4][b]Install[/b][/size]
 Extract the zip into [i]Farthest Frontier\Farthest Frontier (Mono)[/i]. The DLL goes to the Mods folder.

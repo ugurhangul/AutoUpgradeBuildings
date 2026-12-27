@@ -1,17 +1,13 @@
 using System.Collections.Generic;
-using System.Reflection;
+using System.Linq;
 using MelonLoader;
 
 namespace AutoUpgradeBuildings
 {
     internal class UpgradeScheduler
     {
-        private static readonly FieldInfo UpgradeSite =
-            typeof(Building).GetField("upgradeBuildSite", BindingFlags.Instance | BindingFlags.NonPublic);
-
         private readonly Settings settings;
         private readonly MelonLogger.Instance log;
-        private readonly List<Building> ready = new List<Building>();
         private readonly Dictionary<string, int> reserved = new Dictionary<string, int>();
 
         public UpgradeScheduler(Settings settings, MelonLogger.Instance log)
@@ -22,48 +18,44 @@ namespace AutoUpgradeBuildings
 
         public void Run(ResourceManager resources)
         {
-            ready.Clear();
-            reserved.Clear();
-            var freeSlots = settings.MaxSimultaneousUpgrades;
+            ReserveForOpenSites(resources);
 
-            foreach (var building in resources.allBuildingsRO)
+            // The game does not list roads in allBuildingsRO.
+            var roads = resources.splineRoadsRO.Where(RoadUpgrades.IsUpgradeable).Select(RoadUpgrades.BuildingOf);
+            Start(resources, roads.ToList<Building>(), settings.MaxRoads);
+            Start(resources, resources.allBuildingsRO.Where(IsUpgradeable).ToList(), settings.MaxBuildings);
+        }
+
+        private static bool IsUpgradeable(Building building)
+        {
+            if (building == null || building.buildingUpgradeInfo == null)
             {
-                if (building == null || building.buildingUpgradeInfo == null)
-                {
-                    continue;
-                }
-
-                var info = building.buildingUpgradeInfo;
-                var requirement = info.upgradeRequirement;
-                if (requirement == null || requirement.upgradedPrefab == null)
-                {
-                    continue;
-                }
-
-                if (info.isUpgrading)
-                {
-                    // The game does not reserve materials for running upgrades. Counting what they still need
-                    // stops several buildings from starting on the same stock.
-                    Reserve(requirement.GetMaterialCosts(), (BuildSite)UpgradeSite.GetValue(building));
-                    if (!requirement.autoUpgrade)
-                    {
-                        freeSlots--;
-                    }
-                }
-                else if (!requirement.autoUpgrade && !building.isSalvaging && info.canUpgradeNow && settings.IsEnabled(building.buildingDataRecordName))
-                {
-                    ready.Add(building);
-                }
+                return false;
             }
 
-            foreach (var building in ready)
+            var requirement = building.buildingUpgradeInfo.upgradeRequirement;
+            return requirement != null && !requirement.autoUpgrade && requirement.upgradedPrefab != null;
+        }
+
+        private void Start(ResourceManager resources, List<Building> buildings, int limit)
+        {
+            var freeSlots = limit - buildings.Count(b => b.isUpgrading);
+            foreach (var building in buildings)
             {
                 if (freeSlots <= 0)
                 {
                     return;
                 }
 
-                var cost = building.buildingUpgradeInfo.upgradeRequirement.GetMaterialCosts();
+                if (building.isUpgrading || building.isSalvaging || !building.buildingUpgradeInfo.canUpgradeNow
+                    || !settings.IsEnabled(building.buildingDataRecordName))
+                {
+                    continue;
+                }
+
+                var cost = building is SplineRoadBuilding road
+                    ? road.GetUpgradeMaterialCosts()
+                    : building.buildingUpgradeInfo.upgradeRequirement.GetMaterialCosts();
                 if (!SettingsManager.cstmEnableFreeBuildings && !CanAfford(resources, cost))
                 {
                     continue;
@@ -72,7 +64,11 @@ namespace AutoUpgradeBuildings
                 building.UpgradeBuilding();
                 if (building.isUpgrading)
                 {
-                    Reserve(cost, null);
+                    foreach (var material in cost)
+                    {
+                        Reserve(material.Key, material.Value);
+                    }
+
                     freeSlots--;
                     log.Msg($"Upgrading {building.displayName}");
                 }
@@ -94,20 +90,41 @@ namespace AutoUpgradeBuildings
             return true;
         }
 
-        private void Reserve(Dictionary<Item, int> cost, BuildSite site)
+        // The game does not reserve materials for open build sites. Counting what they still need
+        // stops several upgrades from starting on the same stock.
+        private void ReserveForOpenSites(ResourceManager resources)
         {
-            var delivered = site == null || site.buildSiteResource == null ? null : site.buildSiteResource.storage;
-            foreach (var material in cost)
+            reserved.Clear();
+            foreach (var site in resources.buildSiteResourcesRO)
             {
-                var missing = material.Value - (delivered == null ? 0 : (int)delivered.GetItemCount(material.Key));
-                if (missing <= 0)
+                if (site == null || site.buildSite == null || site.storage == null)
                 {
                     continue;
                 }
 
-                reserved.TryGetValue(material.Key.name, out var current);
-                reserved[material.Key.name] = current + missing;
+                var data = site.buildSite.constructionData;
+                if (data.materialsRequired == null || data.constructionType == ConstructionType.SALVAGE)
+                {
+                    continue;
+                }
+
+                // A build site stores what is still missing as "needed" items and removes them on delivery.
+                foreach (var material in data.materialsRequired.Keys)
+                {
+                    Reserve(material, (int)site.storage.GetItemCount(new Item(material, true)));
+                }
             }
+        }
+
+        private void Reserve(Item item, int quantity)
+        {
+            if (quantity <= 0)
+            {
+                return;
+            }
+
+            reserved.TryGetValue(item.name, out var current);
+            reserved[item.name] = current + quantity;
         }
     }
 }

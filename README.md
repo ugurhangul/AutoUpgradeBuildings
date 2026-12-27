@@ -12,7 +12,7 @@ A [Farthest Frontier](https://www.farthestfrontier.com/) mod. The game upgrades 
 - Nothing starts while your town is under attack, and buildings marked for demolition are skipped.
 - Homes keep using the game's own auto-upgrade.
 
-Roads and bridges are not included: the game upgrades them in a different way.
+Roads are included and have their own limit (default 5 sections at the same time). Bridges are not: the game has no bridge upgrade.
 
 All normal upgrade requirements still apply: technology, population, desirability and materials.
 

@@ -122,23 +122,14 @@ namespace AutoUpgradeBuildings
             status = Label(rect, "", 16f, Muted);
             PlaceTop(status, Margin, 50f, Width - 2f * Margin, 24f);
 
-            PlaceTop(Label(rect, "Upgrade at the same time, at most", 18f, Text), Margin, 86f, 300f, 32f);
-            var limit = Label(rect, settings.MaxSimultaneousUpgrades.ToString(), 20f, Text, TextAlignmentOptions.Center);
-            void ChangeLimit(int by)
-            {
-                settings.MaxSimultaneousUpgrades += by;
-                limit.text = settings.MaxSimultaneousUpgrades.ToString();
-            }
-
-            PlaceTop(Button(rect, "-", 22f, () => ChangeLimit(-1)), 320f, 86f, 32f, 32f);
-            PlaceTop(limit, 352f, 86f, 44f, 32f);
-            PlaceTop(Button(rect, "+", 22f, () => ChangeLimit(1)), 396f, 86f, 32f, 32f);
+            AddLimit(rect, 86f, "Buildings at the same time", () => settings.MaxBuildings, value => settings.MaxBuildings = value);
+            AddLimit(rect, 124f, "Road sections at the same time", () => settings.MaxRoads, value => settings.MaxRoads = value);
 
             var ids = options.Select(o => o.Id).ToList();
             PlaceTop(Button(rect, "All on", 16f, () => SetAll(ids, true)), Width - Margin - 158f, 86f, 75f, 32f);
             PlaceTop(Button(rect, "All off", 16f, () => SetAll(ids, false)), Width - Margin - 75f, 86f, 75f, 32f);
 
-            var content = ScrollArea(rect, 130f);
+            var content = ScrollArea(rect, 168f);
             foreach (var category in options.GroupBy(o => o.Category))
             {
                 SetHeight(Label(content, category.Key, 19f, Muted).gameObject, 34f);
@@ -147,6 +138,21 @@ namespace AutoUpgradeBuildings
                     AddRow(content, option);
                 }
             }
+        }
+
+        private void AddLimit(RectTransform rect, float y, string text, Func<int> get, Action<int> set)
+        {
+            PlaceTop(Label(rect, text, 18f, Text), Margin, y, 300f, 32f);
+            var number = Label(rect, get().ToString(), 20f, Text, TextAlignmentOptions.Center);
+            void Change(int by)
+            {
+                set(get() + by);
+                number.text = get().ToString();
+            }
+
+            PlaceTop(Button(rect, "-", 22f, () => Change(-1)), 320f, y, 32f, 32f);
+            PlaceTop(number, 352f, y, 44f, 32f);
+            PlaceTop(Button(rect, "+", 22f, () => Change(1)), 396f, y, 32f, 32f);
         }
 
         private void AddRow(RectTransform content, UpgradeOption option)
