@@ -1,5 +1,5 @@
 [h1]Auto Upgrade Buildings[/h1]
-The game upgrades homes automatically. This mod does the same for every other building type, and you choose which ones.
+The game upgrades homes automatically. This mod does the same for your other buildings, and you choose which types.
 
 [list]
 [*]Click [b]Upgrades[/b] under the auto-upgrade lock in the top bar to open the settings window.
@@ -7,9 +7,10 @@ The game upgrades homes automatically. This mod does the same for every other bu
 [*]Limit how many buildings upgrade at the same time (default 2), because a building stops working while it is upgraded.
 [*]An upgrade starts only when your stock covers it and the upgrades already running.
 [*]The game's own auto-upgrade lock also pauses this mod.
+[*]Nothing starts while your town is under attack.
 [/list]
 
-All normal requirements still apply: technology, population, desirability and materials.
+All normal requirements still apply: technology, population, desirability and materials. Roads and bridges are not included.
 
 [b]Needs the Mono build of the game[/b] (the second option when you start it from Steam).
 

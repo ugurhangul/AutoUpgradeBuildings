@@ -25,6 +25,7 @@ namespace AutoUpgradeBuildings
 
         private TMP_FontAsset font;
         private RectTransform canvas;
+        private Canvas rootCanvas;
         private RectTransform openButton;
         private GameObject panel;
         private TextMeshProUGUI status;
@@ -42,7 +43,14 @@ namespace AutoUpgradeBuildings
                 BuildCanvas(game);
             }
 
+            // The game hides its UI with CanvasGroup alpha, which this separate canvas does not inherit.
+            rootCanvas.enabled = !UIManager.isUIHidden;
             FollowIcon(gameLock.VisibleIcon);
+            if (panel != null && game.uiManager.windowManager.optionsMenu.gameObject.activeInHierarchy)
+            {
+                Close();
+            }
+
             if (panel != null)
             {
                 status.text = gameLock.IsLocked
@@ -54,7 +62,7 @@ namespace AutoUpgradeBuildings
         private void BuildCanvas(GameManager game)
         {
             var root = new GameObject("AutoUpgradeBuildings", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            var rootCanvas = root.GetComponent<Canvas>();
+            rootCanvas = root.GetComponent<Canvas>();
             rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             rootCanvas.sortingOrder = 50;
             var scaler = root.GetComponent<CanvasScaler>();
@@ -73,15 +81,15 @@ namespace AutoUpgradeBuildings
         private void FollowIcon(RectTransform icon)
         {
             var iconCanvas = icon.GetComponentInParent<Canvas>();
-            var visible = icon.gameObject.activeInHierarchy && iconCanvas != null && iconCanvas.rootCanvas.enabled;
+            var visible = icon.gameObject.activeInHierarchy && iconCanvas != null;
             openButton.gameObject.SetActive(visible);
             if (!visible)
             {
                 return;
             }
 
-            var rootCanvas = iconCanvas.rootCanvas;
-            var camera = rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : rootCanvas.worldCamera;
+            var gameCanvas = iconCanvas.rootCanvas;
+            var camera = gameCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : gameCanvas.worldCamera;
             var bottomCentre = icon.TransformPoint(new Vector3(icon.rect.center.x, icon.rect.yMin));
             var screen = RectTransformUtility.WorldToScreenPoint(camera, bottomCentre);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screen, null, out var local);

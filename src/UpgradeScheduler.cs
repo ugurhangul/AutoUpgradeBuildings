@@ -1,10 +1,14 @@
 using System.Collections.Generic;
+using System.Reflection;
 using MelonLoader;
 
 namespace AutoUpgradeBuildings
 {
     internal class UpgradeScheduler
     {
+        private static readonly FieldInfo UpgradeSite =
+            typeof(Building).GetField("upgradeBuildSite", BindingFlags.Instance | BindingFlags.NonPublic);
+
         private readonly Settings settings;
         private readonly MelonLogger.Instance log;
         private readonly List<Building> ready = new List<Building>();
@@ -38,15 +42,15 @@ namespace AutoUpgradeBuildings
 
                 if (info.isUpgrading)
                 {
-                    // The game does not reserve materials for running upgrades. Counting their full cost
+                    // The game does not reserve materials for running upgrades. Counting what they still need
                     // stops several buildings from starting on the same stock.
-                    Reserve(CostOf(building));
+                    Reserve(requirement.GetMaterialCosts(), (BuildSite)UpgradeSite.GetValue(building));
                     if (!requirement.autoUpgrade)
                     {
                         freeSlots--;
                     }
                 }
-                else if (!requirement.autoUpgrade && info.canUpgradeNow && settings.IsEnabled(building.buildingDataRecordName))
+                else if (!requirement.autoUpgrade && !building.isSalvaging && info.canUpgradeNow && settings.IsEnabled(building.buildingDataRecordName))
                 {
                     ready.Add(building);
                 }
@@ -59,7 +63,7 @@ namespace AutoUpgradeBuildings
                     return;
                 }
 
-                var cost = CostOf(building);
+                var cost = building.buildingUpgradeInfo.upgradeRequirement.GetMaterialCosts();
                 if (!SettingsManager.cstmEnableFreeBuildings && !CanAfford(resources, cost))
                 {
                     continue;
@@ -68,17 +72,12 @@ namespace AutoUpgradeBuildings
                 building.UpgradeBuilding();
                 if (building.isUpgrading)
                 {
-                    Reserve(cost);
+                    Reserve(cost, null);
                     freeSlots--;
                     log.Msg($"Upgrading {building.displayName}");
                 }
             }
         }
-
-        private static Dictionary<Item, int> CostOf(Building building) =>
-            building is SplineRoadBuilding road
-                ? road.GetUpgradeMaterialCosts()
-                : building.buildingUpgradeInfo.upgradeRequirement.GetMaterialCosts();
 
         private bool CanAfford(ResourceManager resources, Dictionary<Item, int> cost)
         {
@@ -95,12 +94,19 @@ namespace AutoUpgradeBuildings
             return true;
         }
 
-        private void Reserve(Dictionary<Item, int> cost)
+        private void Reserve(Dictionary<Item, int> cost, BuildSite site)
         {
+            var delivered = site == null || site.buildSiteResource == null ? null : site.buildSiteResource.storage;
             foreach (var material in cost)
             {
+                var missing = material.Value - (delivered == null ? 0 : (int)delivered.GetItemCount(material.Key));
+                if (missing <= 0)
+                {
+                    continue;
+                }
+
                 reserved.TryGetValue(material.Key.name, out var current);
-                reserved[material.Key.name] = current + material.Value;
+                reserved[material.Key.name] = current + missing;
             }
         }
     }

@@ -36,7 +36,8 @@ namespace AutoUpgradeBuildings
 
                 var current = prefab.GetComponent<Building>();
                 var upgraded = requirement.upgradedPrefab.GetComponent<Building>();
-                if (current == null || upgraded == null)
+                // Roads and bridges are built by their own containers and do not use the normal upgrade path.
+                if (current == null || upgraded == null || current is SplineRoadBuilding || current is BridgeBuilding)
                 {
                     continue;
                 }

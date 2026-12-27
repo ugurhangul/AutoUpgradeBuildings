@@ -1,5 +1,5 @@
 [size=5][b]Auto Upgrade Buildings[/b][/size]
-The game upgrades homes automatically. This mod does the same for every other building type, and you choose which ones.
+The game upgrades homes automatically. This mod does the same for your other buildings, and you choose which types.
 
 [list]
 [*]Click [b]Upgrades[/b] under the auto-upgrade lock in the top bar to open the settings window.
@@ -7,9 +7,10 @@ The game upgrades homes automatically. This mod does the same for every other bu
 [*]Limit how many buildings upgrade at the same time (default 2), because a building stops working while it is upgraded.
 [*]An upgrade starts only when your stock covers it and the upgrades already running.
 [*]The game's own auto-upgrade lock also pauses this mod.
+[*]Nothing starts while your town is under attack.
 [/list]
 
-All normal requirements still apply: technology, population, desirability and materials.
+All normal requirements still apply: technology, population, desirability and materials. Roads and bridges are not included.
 
 [size=4][b]Install[/b][/size]
 Extract the zip into [i]Farthest Frontier\Farthest Frontier (Mono)[/i]. The DLL goes to the Mods folder.

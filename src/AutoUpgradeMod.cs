@@ -41,7 +41,8 @@ namespace AutoUpgradeBuildings
             }
 
             sinceLastCheck = 0f;
-            if (!gameLock.IsLocked)
+            // An upgrade would take defences out of a raid, and a town centre upgrade cancels the town bell.
+            if (!gameLock.IsLocked && !game.combatManager.villageAttackAwareness.isVillageAttackAware)
             {
                 scheduler.Run(game.resourceManager);
             }

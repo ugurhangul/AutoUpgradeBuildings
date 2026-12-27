@@ -1,6 +1,6 @@
 # Auto Upgrade Buildings
 
-A [Farthest Frontier](https://www.farthestfrontier.com/) mod. The game upgrades homes automatically. This mod does the same for every other building type, and you choose which ones.
+A [Farthest Frontier](https://www.farthestfrontier.com/) mod. The game upgrades homes automatically. This mod does the same for your other buildings, and you choose which types.
 
 ## Features
 
@@ -9,7 +9,10 @@ A [Farthest Frontier](https://www.farthestfrontier.com/) mod. The game upgrades 
 - A limit on how many buildings upgrade at the same time (default 2), because a building stops working while it is upgraded.
 - An upgrade starts only when stock covers it and the upgrades already running.
 - The game's own auto-upgrade lock also pauses this mod.
+- Nothing starts while your town is under attack, and buildings marked for demolition are skipped.
 - Homes keep using the game's own auto-upgrade.
+
+Roads and bridges are not included: the game upgrades them in a different way.
 
 All normal upgrade requirements still apply: technology, population, desirability and materials.
 
