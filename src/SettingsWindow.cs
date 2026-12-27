@@ -117,7 +117,7 @@ namespace AutoUpgradeBuildings
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(Width, Height);
 
-            PlaceTop(Label(rect, "Auto Upgrade Buildings", 26f, Text), Margin, 14f, 480f, 34f);
+            PlaceTop(Label(rect, "Auto Upgrade Buildings", 26f, Text), Margin, 10f, 480f, 40f);
             PlaceTop(Button(rect, "X", 20f, Close), Width - Margin - 36f, 14f, 36f, 36f);
             status = Label(rect, "", 16f, Muted);
             PlaceTop(status, Margin, 50f, Width - 2f * Margin, 24f);
